@@ -1,0 +1,166 @@
+/* Global styles */
+:root {
+  --bg: #0f172a;           /* slate-900 */
+  --panel: #111827;        /* gray-900 */
+  --text: #e5e7eb;         /* gray-200 */
+  --muted: #94a3b8;        /* slate-400 */
+  --primary: #22d3ee;      /* cyan-400 */
+  --primary-weak: rgba(34, 211, 238, 0.15);
+  --accent: #a78bfa;       /* violet-400 */
+  --success: #34d399;      /* emerald-400 */
+  --danger: #f472b6;       /* pink-400 */
+  --border: rgba(148, 163, 184, 0.2);
+  --shadow: 0 10px 25px rgba(0,0,0,0.35);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  margin: 0 0 16px 0;
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 16px;
+}
+
+.controls label {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+#depthValue {
+  color: var(--accent);
+}
+
+/* Board + meta */
+.board {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 18px;
+  line-height: 1.4;
+  letter-spacing: 4px;
+  padding: 12px 14px;
+  margin: 6px 0 8px;
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.turn {
+  display: inline-block;
+  margin-left: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--primary-weak);
+  color: var(--primary);
+  font-size: 13px;
+  vertical-align: top;
+}
+
+.score {
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 6px;
+}
+
+.winner {
+  color: var(--success);
+  font-weight: 700;
+  margin-left: 8px;
+}
+
+/* Tree */
+#span1 ul {
+  list-style: none;
+  padding-left: 18px;
+  margin: 0;
+}
+
+#span1 li {
+  position: relative;
+  margin: 10px 0 10px 0;
+  padding: 10px 12px 10px 32px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+#span1 li::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(148,163,184,0.25) 10%, rgba(148,163,184,0.25) 90%, transparent 100%);
+  border-radius: 1px;
+}
+
+/* Toggle buttons */
+li > button {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
+  color: var(--text);
+  width: 26px;
+  height: 26px;
+  line-height: 24px;
+  text-align: center;
+  border-radius: 8px;
+  margin-right: 8px;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+li > button:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-weak);
+}
+
+/* Layout for top area */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Small helper text */
+.helper {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
