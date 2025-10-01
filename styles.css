@@ -11,6 +11,13 @@
   --danger: #f472b6;       /* pink-400 */
   --border: rgba(148, 163, 184, 0.2);
   --shadow: 0 10px 25px rgba(0,0,0,0.35);
+  --line: rgba(148,163,184,0.45); /* board line color */
+  --cell: clamp(70px, 18vw, 120px); /* responsive cell size */
+  --line-w: 3px; /* board line thickness */
+  --piece: #e5e7eb; /* default filled piece color (neutral) */
+  --piece-empty: transparent; /* empty piece fill */
+  --piece-ring: rgba(229,231,235,0.7); /* empty ring color */
+  --board-pad: 12px; /* padding around the board card */
 }
 
 * { box-sizing: border-box; }
@@ -30,6 +37,10 @@ body {
   max-width: 1100px;
   margin: 0 auto;
   padding: 24px 20px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 h1 {
@@ -64,20 +75,6 @@ h1 {
   color: var(--accent);
 }
 
-/* Board + meta */
-.board {
-  display: inline-block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  font-size: 18px;
-  line-height: 1.4;
-  letter-spacing: 4px;
-  padding: 12px 14px;
-  margin: 6px 0 8px;
-  background: var(--panel);
-  border: 1px dashed var(--border);
-  border-radius: 10px;
-}
-
 .turn {
   display: inline-block;
   margin-left: 12px;
@@ -101,55 +98,6 @@ h1 {
   margin-left: 8px;
 }
 
-/* Tree */
-#span1 ul {
-  list-style: none;
-  padding-left: 18px;
-  margin: 0;
-}
-
-#span1 li {
-  position: relative;
-  margin: 10px 0 10px 0;
-  padding: 10px 12px 10px 32px;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-#span1 li::before {
-  content: "";
-  position: absolute;
-  left: 14px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: linear-gradient(to bottom, transparent 0%, rgba(148,163,184,0.25) 10%, rgba(148,163,184,0.25) 90%, transparent 100%);
-  border-radius: 1px;
-}
-
-/* Toggle buttons */
-li > button {
-  appearance: none;
-  border: 1px solid var(--border);
-  background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.03));
-  color: var(--text);
-  width: 26px;
-  height: 26px;
-  line-height: 24px;
-  text-align: center;
-  border-radius: 8px;
-  margin-right: 8px;
-  cursor: pointer;
-  transition: transform 0.08s ease;
-}
-
-li > button:hover {
-  transform: translateY(-1px);
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--primary-weak);
-}
-
 /* Layout for top area */
 .top {
   display: flex;
@@ -163,4 +111,174 @@ li > button:hover {
   color: var(--muted);
   font-size: 12px;
   margin-top: 6px;
+}
+
+
+/* Three Men's Morris laud */
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell));
+  grid-template-rows: repeat(3, var(--cell));
+  gap: 0; /* no gaps between cells */
+  margin: 20px auto;
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: var(--board-pad);
+  box-shadow: var(--shadow);
+  position: relative; /* for overlay */
+}
+
+/* Draw only valid connections for Three Men's Morris using an overlay */
+.board-grid::before {
+  content: "";
+  position: absolute;
+  inset: var(--board-pad);
+  pointer-events: none;
+  /* Build lines with layered backgrounds */
+  background-repeat: no-repeat;
+  background-image:
+    /* Horizontals: (0-1), (1-2), (3-4), (4-5), (6-7), (7-8) */
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+
+    /* Verticals: (0-3), (3-6), (1-4), (4-7), (2-5), (5-8) */
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+    linear-gradient(var(--line), var(--line)),
+
+    /* Diagonals from center: (0-4), (2-4), (6-4), (8-4) */
+    linear-gradient(45deg, transparent calc(50% - var(--line-w)/2), var(--line) calc(50% - var(--line-w)/2) calc(50% + var(--line-w)/2), transparent calc(50% + var(--line-w)/2)),
+    linear-gradient(135deg, transparent calc(50% - var(--line-w)/2), var(--line) calc(50% - var(--line-w)/2) calc(50% + var(--line-w)/2), transparent calc(50% + var(--line-w)/2)),
+    linear-gradient(315deg, transparent calc(50% - var(--line-w)/2), var(--line) calc(50% - var(--line-w)/2) calc(50% + var(--line-w)/2), transparent calc(50% + var(--line-w)/2)),
+    linear-gradient(225deg, transparent calc(50% - var(--line-w)/2), var(--line) calc(50% - var(--line-w)/2) calc(50% + var(--line-w)/2), transparent calc(50% + var(--line-w)/2));
+
+  /* Sizes of each layer */
+  background-size:
+    /* horizontals: width 1c, height line */
+    calc(1 * var(--cell)) var(--line-w),
+    calc(1 * var(--cell)) var(--line-w),
+    calc(1 * var(--cell)) var(--line-w),
+    calc(1 * var(--cell)) var(--line-w),
+    calc(1 * var(--cell)) var(--line-w),
+    calc(1 * var(--cell)) var(--line-w),
+
+    /* verticals: width line, height 1c */
+    var(--line-w) calc(1 * var(--cell)),
+    var(--line-w) calc(1 * var(--cell)),
+    var(--line-w) calc(1 * var(--cell)),
+    var(--line-w) calc(1 * var(--cell)),
+    var(--line-w) calc(1 * var(--cell)),
+    var(--line-w) calc(1 * var(--cell)),
+
+    /* diagonals: square of 2c centered on middle */
+    calc(2 * var(--cell)) calc(2 * var(--cell)),
+    calc(2 * var(--cell)) calc(2 * var(--cell)),
+    calc(2 * var(--cell)) calc(2 * var(--cell)),
+    calc(2 * var(--cell)) calc(2 * var(--cell));
+
+  /* Positions (top-left) of each layer */
+  background-position:
+    /* horizontals row 0 */
+    calc(0.5 * var(--cell)) calc(0.5 * var(--cell) - var(--line-w)/2), /* 0-1 */
+    calc(1.5 * var(--cell)) calc(0.5 * var(--cell) - var(--line-w)/2), /* 1-2 */
+    /* row 1 */
+    calc(0.5 * var(--cell)) calc(1.5 * var(--cell) - var(--line-w)/2), /* 3-4 */
+    calc(1.5 * var(--cell)) calc(1.5 * var(--cell) - var(--line-w)/2), /* 4-5 */
+    /* row 2 */
+    calc(0.5 * var(--cell)) calc(2.5 * var(--cell) - var(--line-w)/2), /* 6-7 */
+    calc(1.5 * var(--cell)) calc(2.5 * var(--cell) - var(--line-w)/2), /* 7-8 */
+
+    /* verticals col 0 */
+    calc(0.5 * var(--cell) - var(--line-w)/2) calc(0.5 * var(--cell)), /* 0-3 */
+    calc(0.5 * var(--cell) - var(--line-w)/2) calc(1.5 * var(--cell)), /* 3-6 */
+    /* col 1 */
+    calc(1.5 * var(--cell) - var(--line-w)/2) calc(0.5 * var(--cell)), /* 1-4 */
+    calc(1.5 * var(--cell) - var(--line-w)/2) calc(1.5 * var(--cell)), /* 4-7 */
+    /* col 2 */
+    calc(2.5 * var(--cell) - var(--line-w)/2) calc(0.5 * var(--cell)), /* 2-5 */
+    calc(2.5 * var(--cell) - var(--line-w)/2) calc(1.5 * var(--cell)), /* 5-8 */
+
+    /* diagonals: single 2x2 square centered at the middle cell */
+    calc(0.5 * var(--cell)) calc(0.5 * var(--cell)),
+    calc(0.5 * var(--cell)) calc(0.5 * var(--cell)),
+    calc(0.5 * var(--cell)) calc(0.5 * var(--cell)),
+    calc(0.5 * var(--cell)) calc(0.5 * var(--cell));
+}
+
+.cell {
+  width: var(--cell);
+  height: var(--cell);
+  font-size: 32px;
+  font-weight: 600;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent; /* no cell boxes */
+  border: 0; /* remove borders */
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  z-index: 0;
+  /* hide original X/O visually; we'll draw circles via ::after */
+  color: transparent;
+  font-size: 0;
+}
+
+.cell::before {
+  content: "";
+  position: absolute;
+  inset: 35%;
+  border-radius: 50%;
+  background: var(--bg);
+  z-index: 1; /* above lines, below piece */
+}
+
+/* draw circular piece */
+.cell::after {
+  content: "";
+  position: absolute;
+  inset: 35%; /* circle size ~60% of cell */
+  border-radius: 50%;
+  z-index: 2; /* above mask */
+}
+
+/* (removed tic-tac-toe cell borders; lines are drawn by .board-grid::before) */
+/* filled cells (X or O) */
+.cell:not(:empty)::after {
+  background: var(--piece);
+}
+
+/* specific colors per player */
+.cell.x::after { background: #a78bfa; }
+.cell.o::after { background: #34d399; }
+
+/* empty cells: show an outlined circle */
+.cell:empty::after {
+  background: var(--piece-empty);
+  border: 3px solid var(--piece-ring);
+}
+
+/* circular selection ring */
+.cell.selected::after {
+  box-shadow: 0 0 0 4px rgba(167,139,250,0.35);
+}
+.cell.x.selected::after { box-shadow: 0 0 0 4px rgba(167,139,250,0.55); }
+.cell.o.selected::after { box-shadow: 0 0 0 4px rgba(52,211,153,0.55); }
+
+/* Status panel look */
+.status {
+  margin-top: 16px;
+  font-size: 15px;
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: var(--shadow);
 }

@@ -14,11 +14,9 @@ const liikumised = {
     8: [4, 5, 7]   
 };
 
-
-function kelleKord(seis) {
-    let x = seis.filter(s => s === "X").length;
-    let o = seis.filter(s => s === "O").length;
-    return (x === o) ? "O" : "X"; // X alati alustab
+function kelleKord() {
+    // Liikumisfaasis jälgime käiku globaalselt
+    return kord;
 }
 
 // Abifunktsioon: tagastab teise mängija sümboli
@@ -28,19 +26,7 @@ function teineMängija(m) {
     return null;
 }
 
-// Kuvab laua 3x3 kujul HTML-is
-function laudHTML(seis, kordOverride) {
-    const kord = kordOverride ?? kelleKord(seis);
-    const terminal = voiduKontroll(seis) !== "?";
-
-    const board = [0, 3, 6]  // ridade algusindeksid
-        .map(i => `${seis[i]} ${seis[i+1]} ${seis[i+2]}`)
-        .join("\n");
-
-    return `<pre class="board">${board}</pre>` +
-           (terminal ? "" : `<div class="turn">Käib: ${kord}</div>`);
-}
-
+// Kõik võimalikud alamseisud konkreetse mängija käigul
 function alamseisud(seis, kord) {
     let seisud = [];
     for (let i = 0; i < seis.length; i++) {
@@ -67,92 +53,100 @@ function voiduKontroll(seis) {
     for (let kombinatsioon of võiduKombinatsioonid) {
         let [a,b,c] = kombinatsioon;
         if (seis[a] !== "-" && seis[a] === seis[b] && seis[b] === seis[c]) {
-            return seis[a] === "X" ? 1 : -1;// X võit = 1, O võit = -1
+            return seis[a] === "X" ? 1 : -1; // X võit = 1, O võit = -1
         }
     }
     return "?";
 }
 
-function seisuHinnang(seis, kord, sügavus=0, max=10) {
+function seisuHinnang(seis, kord, sügavus=0) {
     let v = voiduKontroll(seis);
     if (v !== "?") return v;
-    if (sügavus >= max) return 0;
+    if (sügavus >= maxSugavus) return 0;
 
     let a = alamseisud(seis, kord);
     if (a.length === 0) return 0;
 
-    let hinnangud = a.map(aseis => seisuHinnang(aseis, teineMängija(kord), sügavus+1, max));
+    let hinnangud = a.map(aseis => seisuHinnang(aseis, teineMängija(kord), sügavus+1));
     return (kord === "X") 
         ? Math.max(...hinnangud) 
         : Math.min(...hinnangud);
 }
 
+let seis = [
+    "O","X","O",
+    "-","X","-",
+    "-","O","X"
+];
+let kasutaja = "O";
+let arvuti = "X";
+let valitud = null;
+let kord = kasutaja;
 
-function puuNode(seis, sügavus = 0, kord = kelleKord(seis)) {
-    const li = document.createElement("li");
+function joonista() {
+    const board = document.getElementById("board");
+    board.innerHTML = "";
+    board.className = "board-grid";
+    seis.forEach((cell,i) => {
+        const div = document.createElement("div");
+        div.className = "cell";
+        div.textContent = cell==="-" ? "" : cell;
+        // Presentational classes for CSS-only coloring of pieces
+        if (cell === "X") div.classList.add("x");
+        if (cell === "O") div.classList.add("o");
+        div.onclick = () => kasutajaKäik(i);
+        if (i===valitud) div.classList.add("selected");
+        board.appendChild(div);
+    });
     const v = voiduKontroll(seis);
-    const winnerText = (v === 1) ? " <span class='winner'>X võit</span>"
-                      : (v === -1) ? " <span class='winner'>O võit</span>"
-                      : "";
-    li.innerHTML = laudHTML(seis, kord) + 
-                   " <span class='score'>(" + seisuHinnang(seis, kord, 0, maxSugavus) + ")</span>" +
-                   winnerText;
-
-    // Ära laienda, kui keegi on juba võitnud
-    const terminal = v !== "?";
-    if (!terminal && sügavus < maxSugavus) {
-        const children = alamseisud(seis, kord);
-        if (children.length > 0) {
-            const toggle = document.createElement("button");
-            toggle.textContent = "+";
-            toggle.onclick = () => {
-                // kui juba avatud → sulge
-                if (li.querySelector("ul")) {
-                    li.removeChild(li.querySelector("ul"));
-                    toggle.textContent = "+";
-                } else {
-                    const ul = document.createElement("ul");
-                    for (let child of children) {
-                        ul.appendChild(puuNode(child, sügavus + 1, teineMängija(kord)));
-                    }
-                    li.appendChild(ul);
-                    toggle.textContent = "–";
-                }
-            };
-            li.insertBefore(toggle, li.firstChild);
-        }
-    }
-    return li;
+    const status = document.getElementById("status");
+    if (v===1) status.textContent="Arvuti võitis!";
+    else if (v===-1) status.textContent="Sina võitsid!";
+    else status.textContent = (kelleKord()===kasutaja) ? "Sinu käik" : "Arvuti käik";
 }
 
-function render(seis) {
-    const el = document.getElementById("span1");
-    if (el) {
-        el.innerHTML = "";
-        const ul = document.createElement("ul");
-        ul.appendChild(puuNode(seis));
-        el.appendChild(ul);
+function kasutajaKäik(i) {
+    if (voiduKontroll(seis)!=="?") return;
+    if (kelleKord()!==kasutaja) return;
+    if (valitud===null) {
+        if (seis[i]===kasutaja) {
+            valitud = i;
+            joonista();
+        }
+    } else {
+        if (seis[i]==="-" && liikumised[valitud].includes(i)) {
+            seis[i]=kasutaja;
+            seis[valitud]="-";
+            valitud=null;
+            // Nüüd on arvuti kord
+            kord = arvuti;
+            joonista();
+            setTimeout(arvutiKäik, 400);
+        } else {
+            valitud = null;
+            joonista();
+        }
     }
+}
+function arvutiKäik() {
+    if (voiduKontroll(seis) !== "?") return;
+    if (kelleKord() !== arvuti) return;
+    const moves = alamseisud(seis, arvuti);
+    if (moves.length === 0) return;
+    let parim = null, parimScore = null;
+    for (const m of moves) {
+        const score = seisuHinnang(m, kasutaja);
+        if (parimScore === null || score > parimScore) {
+            parimScore = score;
+            parim = m;
+        }
+    }
+    seis = parim;
+    // Järgmine käik kuulub kasutajale
+    kord = kasutaja;
+    joonista();
 }
 
 function algus() {
-    let seis = [
-        "X","O","X",
-        "-","O","-",
-        "-","X","O"
-    ];
-    const slider = document.getElementById("depthSlider");
-    const label = document.getElementById("depthValue");
-    const update = () => {
-        maxSugavus = parseInt(slider.value, 10);
-        if (label) label.textContent = maxSugavus;
-        render(seis);
-    };
-
-    if (slider) {
-        slider.addEventListener("input", update);
-        update();
-    } else {
-        render(seis);
-    }
+    joonista();
 }
